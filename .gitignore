@@ -1,0 +1,39 @@
+# secrets
+build_key*
+id_*
+*.pem
+*.key
+.vault_pass*
+*.tfvars
+.env
+
+# Packer: images, efivars.fd, manifest.json, rendered ks.cfg
+01-kickstart-packer/output/
+01-kickstart-packer/http/
+packer_cache/   
+
+# Terraform (keep .terraform.lock.hcl)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.plan
+crash.log
+.terraform.*
+# Ansible (for later)
+**/inventory/hosts.yml
+**/roles/RHEL9-CIS/
+*.retry
+
+# reports, logs, images
+reports/
+*.log
+*.qcow2
+*.iso
+*.img
+*.fd
+
+# editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
