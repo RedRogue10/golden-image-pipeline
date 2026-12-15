@@ -1,0 +1,28 @@
+- name: CIS Level 1 Server
+  hosts: cis_targets
+  become: true
+  pre_tasks:
+    - name: Fail fast if this is not AlmaLinux 9
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'AlmaLinux'
+          - ansible_facts['distribution_major_version'] == '9'
+    - name: Console password for ansible (used if SSH breaks)
+      ansible.builtin.user:
+        name: ansible
+        password: "{{ console_password | password_hash('sha512') }}"
+      no_log: true
+  roles:
+    - role: RHEL9-CIS
+  post_tasks:
+    - name: Find the audit reports
+      ansible.builtin.find:
+        paths: "<audit output dir>"
+        patterns: "*.json"
+      register: audit_files
+    - name: Copy them to the controller
+      ansible.builtin.fetch:
+        src: "{{ item.path }}"
+        dest: "reports/{{ inventory_hostname }}/"
+        flat: true
+      loop: "{{ audit_files.files }}"
