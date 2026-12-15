@@ -77,13 +77,12 @@ resource "libvirt_domain" "vm" {
 
   console {
     type        = "pty"
-    target_type = "serial"
     target_port = "0"
   }
   graphics {
   type        = "vnc"
   listen_type = "address"
-}
+  }
 }
 
 resource "local_file" "inventory" {

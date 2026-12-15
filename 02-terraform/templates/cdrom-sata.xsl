@@ -11,8 +11,4 @@
   <xsl:template match="/domain/devices/disk[@device='cdrom']/target/@bus">
     <xsl:attribute name="bus">sata</xsl:attribute>
   </xsl:template>
-
-  <!-- headless + EL9 QEMU has no SPICE: drop display devices -->
-  <xsl:template match="/domain/devices/graphics"/>
-  <xsl:template match="/domain/devices/video"/>
 </xsl:stylesheet>
