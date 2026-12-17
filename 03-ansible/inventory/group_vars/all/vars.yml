@@ -1,0 +1,2 @@
+console_password: "{{ vault_console_password }}"
+ansible_become_password: "{{ vault_console_password }}"

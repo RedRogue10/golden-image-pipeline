@@ -13,21 +13,21 @@ locals {
 
 # commented out settings are default values already
 source "qemu" "alma9" {
-  qemu_binary      = "/usr/libexec/qemu-kvm" 
+  qemu_binary      = "/usr/libexec/qemu-kvm"
   iso_url          = var.iso_path
   iso_checksum     = var.iso_checksum
   output_directory = "output/${local.image_name}"
   vm_name          = "${local.image_name}.qcow2"
-#  format           = "qcow2"
-  disk_size        = "30G"
-#  disk_interface   = "virtio"
-#  net_device       = "virtio-net"
-  machine_type     = "q35"
-  accelerator      = "kvm"
-  cpus             = 2
-  memory           = 2048
-  headless         = true
-  cpu_model        = "host"                    # give the VM the real CPU (AlmaLinux 9 needs x86-64-v2)
+  #  format           = "qcow2"
+  disk_size = "30G"
+  #  disk_interface   = "virtio"
+  #  net_device       = "virtio-net"
+  machine_type = "q35"
+  accelerator  = "kvm"
+  cpus         = 2
+  memory       = 2048
+  headless     = true
+  cpu_model    = "host" # give the VM the real CPU (AlmaLinux 9 needs x86-64-v2)
 
   efi_boot          = true
   efi_firmware_code = "/usr/share/edk2/ovmf/OVMF_CODE.fd"

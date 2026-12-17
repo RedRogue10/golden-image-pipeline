@@ -48,11 +48,11 @@ resource "libvirt_cloudinit_disk" "init" {
 
 resource "libvirt_domain" "vm" {
   count      = var.vm_count
-  name       = "${var.prefix}-${count.index + 1}"
+  name       = "${var.prefix}_${count.index + 1}"
   machine    = "q35"
   memory     = 2048
   vcpu       = 2
-  qemu_agent = true
+  qemu_agent = false
   firmware   = local.ovmf_code
 
   nvram {
@@ -66,6 +66,7 @@ resource "libvirt_domain" "vm" {
   xml {
     xslt = file("${path.module}/templates/cdrom-sata.xsl")   # q35 has no IDE: move the cloud-init CD-ROM to SATA
   }
+  
   network_interface {
     network_name   = "default"
     wait_for_lease = true
@@ -89,6 +90,9 @@ resource "local_file" "inventory" {
   filename = "${path.module}/../03-ansible/inventory/hosts.yml"
   content = templatefile("${path.module}/templates/inventory.yml.tftpl", {
     names = libvirt_domain.vm[*].name
-    ips   = [for d in libvirt_domain.vm : d.network_interface[0].addresses[0]]
+    ips = [
+      for d in libvirt_domain.vm :
+      [for a in d.network_interface[0].addresses : a if can(regex("^\\d+\\.\\d+\\.\\d+\\.\\d+$", a))][0]
+    ]
   })
 }

@@ -22,6 +22,7 @@ part pv.01     --grow --ondisk=vda
 volgroup vg_root pv.01
 logvol /              --vgname=vg_root --name=lv_root   --fstype=xfs --size=8192
 logvol /home          --vgname=vg_root --name=lv_home   --fstype=xfs --size=1024
+logvol /tmp           --vgname=vg_root --name=lv_tmp    --fstype=xfs --size=1024
 logvol /var           --vgname=vg_root --name=lv_var    --fstype=xfs --size=4096
 logvol /var/tmp       --vgname=vg_root --name=lv_vartmp --fstype=xfs --size=1024
 logvol /var/log       --vgname=vg_root --name=lv_varlog --fstype=xfs --size=2048

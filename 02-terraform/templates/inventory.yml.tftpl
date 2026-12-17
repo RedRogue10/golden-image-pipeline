@@ -1,8 +1,10 @@
 all:
-  hosts:
+  children:
+    cis_targets:
+      hosts:
 %{ for i, name in names ~}
-    ${name}:
-      ansible_host: ${ips[i]}
+        ${name}:
+          ansible_host: ${ips[i]}
 %{ endfor ~}
   vars:
     ansible_user: ansible

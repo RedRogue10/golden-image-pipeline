@@ -1,28 +1,58 @@
 - name: CIS Level 1 Server
   hosts: cis_targets
   become: true
+
   pre_tasks:
     - name: Fail fast if this is not AlmaLinux 9
       ansible.builtin.assert:
         that:
           - ansible_facts['distribution'] == 'AlmaLinux'
           - ansible_facts['distribution_major_version'] == '9'
+      tags:
+        - always
+
     - name: Console password for ansible (used if SSH breaks)
       ansible.builtin.user:
         name: ansible
-        password: "{{ console_password | password_hash('sha512') }}"
+        password: "{{ console_password | password_hash('sha512', (inventory_hostname | hash('sha1'))[:16]) }}"
+        password_lock: false          # remove cloud-init's "!" lock
+        password_expire_max: 365      # CIS 5.4.1.1
+        password_expire_min: 1        # CIS minimum password age
       no_log: true
+      tags:
+        - set_user_password
+        - always
+
+  # tasks:
+  #   - name: Run RHEL9-CIS
+  #     ansible.builtin.include_role:
+  #       name: RHEL9-CIS
   roles:
     - role: RHEL9-CIS
   post_tasks:
-    - name: Find the audit reports
+    - name: Find the post-hardening audit reports
       ansible.builtin.find:
-        paths: "<audit output dir>"
-        patterns: "*.json"
+        paths: "/opt"
+        patterns: "*post_scan*.json"
       register: audit_files
-    - name: Copy them to the controller
+      tags:
+        - audit_reports
+        - always
+
+    - name: Copy the newest one to the controller
       ansible.builtin.fetch:
-        src: "{{ item.path }}"
+        src: "{{ (audit_files.files | sort(attribute='mtime') | last).path }}"
         dest: "reports/{{ inventory_hostname }}/"
         flat: true
-      loop: "{{ audit_files.files }}"
+      when: audit_files.matched > 0
+      tags:
+        - audit_reports
+        - always
+
+    - name: Fail if no audit report was produced
+      ansible.builtin.assert:
+        that: audit_files.matched > 0
+        fail_msg: "No *post_scan*.json in /opt: is run_audit: true?"
+      tags:
+        - audit_reports
+        - always
